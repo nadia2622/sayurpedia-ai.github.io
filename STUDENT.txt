@@ -1,0 +1,1 @@
+APP_URL=https://<nama-app-kamu>.netlify.app/
