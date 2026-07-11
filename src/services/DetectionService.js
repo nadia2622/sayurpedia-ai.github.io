@@ -15,40 +15,64 @@ export class DetectionService {
   async loadModel() {
     try {
       // Backend Adaptive Strategy
+      let isWebGPUSet = false;
       if (navigator.gpu) {
         try {
           await tf.setBackend('webgpu');
-          console.log('Menggunakan backend: WebGPU');
+          await tf.ready();
+          isWebGPUSet = true;
+          console.log("Menggunakan backend: WebGPU");
         } catch (e) {
-          console.warn('Gagal menggunakan WebGPU, fallback ke WebGL', e);
+          console.warn("Gagal menggunakan WebGPU, fallback ke WebGL", e);
           await tf.setBackend('webgl');
-          console.log('Menggunakan backend: WebGL');
+          await tf.ready();
+          console.log("Menggunakan backend: WebGL");
         }
       } else {
         await tf.setBackend('webgl');
-        console.log('Menggunakan backend: WebGL');
+        await tf.ready();
+        console.log("Menggunakan backend: WebGL");
       }
-      await tf.ready();
 
       // Load model & metadata
-      const [model, metadataResponse] = await Promise.all([
-        tf.loadGraphModel('/model/model.json'),
-        fetch('/model/metadata.json')
-      ]);
-
-      const metadata = await metadataResponse.json();
-
-      this.model = model;
-      this.labels = metadata.labels;
+      try {
+        const [model, metadataResponse] = await Promise.all([
+          tf.loadGraphModel('/model/model.json'),
+          fetch('/model/metadata.json')
+        ]);
+        
+        const metadata = await metadataResponse.json();
+        this.model = model;
+        this.labels = metadata.labels;
+      } catch (loadError) {
+        // Jika gagal saat menggunakan WebGPU (contoh: error 'producer'), fallback ke WebGL lalu coba lagi
+        if (isWebGPUSet) {
+          console.warn("WebGPU gagal memuat model (kemungkinan error 'producer'), mencoba fallback ke WebGL...", loadError);
+          await tf.setBackend('webgl');
+          await tf.ready();
+          
+          const [model, metadataResponse] = await Promise.all([
+            tf.loadGraphModel('/model/model.json'),
+            fetch('/model/metadata.json')
+          ]);
+          
+          const metadata = await metadataResponse.json();
+          this.model = model;
+          this.labels = metadata.labels;
+        } else {
+          throw loadError;
+        }
+      }
+      
       this.isLoadedFlag = true;
-
+      
       // Warmup model to prevent lag on first inference
       tf.tidy(() => {
         this.model.predict(tf.zeros([1, 224, 224, 3]));
       });
-
+      
     } catch (error) {
-      console.error('Gagal memuat model:', error);
+      console.error("Gagal memuat model TensorFlow:", error);
       throw error;
     }
   }

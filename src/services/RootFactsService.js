@@ -34,7 +34,7 @@ export class RootFactsService {
     env.useBrowserCache = true;
 
     try {
-      this.generator = await pipeline('text2text-generation', 'Xenova/LaMini-Flan-T5-78M', {
+      this.generator = await pipeline('text2text-generation', 'Xenova/flan-t5-small', {
         device: device,
         dtype: 'q4'
       });
