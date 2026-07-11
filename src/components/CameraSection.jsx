@@ -35,8 +35,14 @@ function CameraSection({
 
   const handleCameraChange = (newCameraType) => {
     setCameraType(newCameraType);
-    if (services.camera && services.camera.isActive()) {
-      services.camera.startCamera();
+    if (services.camera) {
+      // Selalu simpan ID kamera baru dan restart jika sedang jalan
+      if (services.camera.isActive()) {
+        services.camera.startCamera(newCameraType);
+      } else {
+        // Hanya simpan state-nya saja agar nanti saat ditekan 'Scan' otomatis pakai ini
+        services.camera.currentCameraId = newCameraType;
+      }
     }
   };
 

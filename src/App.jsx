@@ -114,7 +114,13 @@ function App() {
       try {
         await camera.startCamera();
         actions.resetResults();
-        detectionCleanupRef.current = requestAnimationFrame(analyzeFrame);
+        
+        // Beri jeda 1 detik agar kamera siap (exposure & white balance stabil) sebelum mendeteksi, mencegah prediksi palsu pada frame hitam
+        setTimeout(() => {
+          if (isRunningRef.current) {
+            detectionCleanupRef.current = requestAnimationFrame(analyzeFrame);
+          }
+        }, 1000);
       } catch (error) {
         actions.setError(`Gagal memulai kamera: ${  error.message}`);
         actions.setRunning(false);

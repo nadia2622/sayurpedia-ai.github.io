@@ -6,6 +6,7 @@ export class CameraService {
     this.config = null;
     this.fps = 30;
     this.devices = [];
+    this.currentCameraId = 'default';
   }
 
   setVideoElement(videoElement) {
@@ -37,8 +38,13 @@ export class CameraService {
   }
 
   // TODO [Basic] Memulai kamera dengan perangkat yang dipilih dan menampilkan pada elemen video
-  async startCamera(selectedCameraId = 'default') {
+  async startCamera(selectedCameraId) {
     this.stopCamera();
+
+    if (selectedCameraId) {
+      this.currentCameraId = selectedCameraId;
+    }
+    const targetCameraId = this.currentCameraId;
 
     const constraints = {
       video: {
@@ -48,12 +54,12 @@ export class CameraService {
       }
     };
 
-    if (selectedCameraId === 'front') {
+    if (targetCameraId === 'front') {
       constraints.video.facingMode = 'user';
-    } else if (selectedCameraId === 'back' || selectedCameraId === 'default') {
+    } else if (targetCameraId === 'back' || targetCameraId === 'default') {
       constraints.video.facingMode = { ideal: 'environment' };
-    } else if (selectedCameraId) {
-      constraints.video.deviceId = { exact: selectedCameraId };
+    } else if (targetCameraId) {
+      constraints.video.deviceId = { exact: targetCameraId };
     }
 
     try {
