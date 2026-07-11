@@ -37,7 +37,7 @@ export class DetectionService {
       // Load model & metadata
       try {
         const [model, metadataResponse] = await Promise.all([
-          tf.loadGraphModel('/model/model.json'),
+          tf.loadLayersModel('/model/model.json'),
           fetch('/model/metadata.json')
         ]);
         
@@ -52,7 +52,7 @@ export class DetectionService {
           await tf.ready();
           
           const [model, metadataResponse] = await Promise.all([
-            tf.loadGraphModel('/model/model.json'),
+            tf.loadLayersModel('/model/model.json'),
             fetch('/model/metadata.json')
           ]);
           

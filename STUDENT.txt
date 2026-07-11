@@ -1,1 +1,1 @@
-APP_URL=https://<nama-app-kamu>.netlify.app/
+APP_URL=https://sayurpedia-ai.netlify.app/
